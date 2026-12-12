@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gestor Ambiental">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Gestor Ambiental</title>
+<style>
+:root{--navy:#10243a;--blue:#1e4568;--bg:#f3f6f9;--card:#fff;--ink:#172433;--muted:#647386;--line:#dce3ea;--red:#b64242;--amber:#a66a12;--green:#26734d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 18px 18px;position:sticky;top:0;z-index:2}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#c8d5e2;font-size:13px}
+nav{display:flex;gap:8px;padding:12px 14px;background:#e8eef4;position:sticky;top:80px;z-index:2;overflow:auto}
+nav button{border:0;border-radius:9px;padding:10px 13px;background:transparent;color:#33485c;font-weight:600;white-space:nowrap}
+nav button.active{background:var(--blue);color:white}
+main{max-width:760px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.stat,.panel,.task{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:18px;margin:6px 0 13px}
+.panel{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:650;color:#405367;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd5df;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:74px;resize:vertical}
+button.primary{background:var(--navy);color:white;border:0;border-radius:9px;padding:12px 15px;font-weight:650;margin-top:13px;width:100%}
+button.secondary{background:#edf2f6;color:#23384d;border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.task{margin:10px 0}.tasktop{display:flex;justify-content:space-between;gap:10px}.task h3{margin:0 0 5px;font-size:16px}.meta{font-size:12px;color:var(--muted);line-height:1.6}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;background:#edf2f6;color:#3e5368}
+.pill.over{background:#fae7e7;color:var(--red)}.pill.soon{background:#fff1d9;color:var(--amber)}.pill.done{background:#e3f3ea;color:var(--green)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:25px 10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hidden{display:none!important}
+footer{padding:20px;text-align:center;color:var(--muted);font-size:11px}
+.smallnote{font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<header><h1>Gestor Ambiental</h1><p>Control de actividades · Granjas y sedes</p></header>
+<nav>
+<button class="active" data-tab="inicio">Resumen</button>
+<button data-tab="pendientes">Pendientes</button>
+<button data-tab="granjas">Granjas</button>
+<button data-tab="historial">Historial</button>
+</nav>
+<main>
+<section id="inicio">
+<div class="stats">
+<div class="stat"><strong id="nPend">0</strong><span>Pendientes</span></div>
+<div class="stat"><strong id="nVenc">0</strong><span>Vencidos</span></div>
+<div class="stat"><strong id="nDone">0</strong><span>Terminados</span></div>
+</div>
+<div class="panel"><h2>Próximos vencimientos</h2><div id="upcoming"></div></div>
+<div class="panel"><h2>Crear actividad</h2>
+<form id="taskForm">
+<label>Nombre de la actividad *</label><input id="taskTitle" required placeholder="Ej. Seguimiento sistema séptico">
+<label>Granja o sede</label><select id="taskFarm"><option value="">Sin asignar</option></select>
+<label>Fecha límite</label><input id="taskDate" type="date">
+<div class="row">
+<div><label>Prioridad</label><select id="taskPriority"><option>Media</option><option>Alta</option><option>Baja</option></select></div>
+<div><label>Estado</label><select id="taskStatus"><option>Pendiente</option><option>En proceso</option></select></div>
+</div>
+<label>Detalles / observaciones</label><textarea id="taskNotes" placeholder="Anota lo que debes realizar..."></textarea>
+<button class="primary">Guardar actividad</button>
+</form></div>
+</section>
+<section id="pendientes" class="hidden"><div class="panel"><h2>Actividades abiertas</h2><div class="row"><select id="filterFarm"><option value="">Todas las granjas</option></select><select id="filterState"><option value="">Todos los estados</option><option>Pendiente</option><option>En proceso</option></select></div></div><div id="openList"></div></section>
+<section id="granjas" class="hidden"><div class="panel"><h2>Mis granjas y sedes</h2><form id="farmForm"><label>Nombre de la granja o sede *</label><input id="farmName" required placeholder="Escribe el nombre"><button class="primary">Agregar granja</button></form><p class="smallnote">Agrega aquí únicamente las granjas y sedes que tienes asignadas actualmente.</p></div><div id="farmList"></div></section>
+<section id="historial" class="hidden"><h2>Actividades terminadas</h2><div id="historyList"></div></section>
+</main>
+<footer>Los datos se guardan en este dispositivo y navegador. Exporta periódicamente una copia de seguridad.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let farms=JSON.parse(localStorage.getItem('ga_farms')||'[]');
+let tasks=JSON.parse(localStorage.getItem('ga_tasks')||'[]');
+const save=()=>{localStorage.setItem('ga_farms',JSON.stringify(farms));localStorage.setItem('ga_tasks',JSON.stringify(tasks));render()};
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function status(t){if(t.status==='Terminado')return 'done';if(t.due&&t.due<today())return 'over';if(t.due){let d=(new Date(t.due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000;if(d<=3)return 'soon'}return ''}
+function taskCard(t){let s=status(t),farm=farms.find(f=>f.id===t.farm)?.name||'Sin granja';let due=t.due?new Date(t.due+'T00:00:00').toLocaleDateString('es-CO'):'Sin fecha límite';return `<article class="task"><div class="tasktop"><div><h3>${esc(t.title)}</h3><div class="meta">${esc(farm)} · Vence: ${due}</div></div><span class="pill ${s}">${s==='over'?'VENCIDO':s==='soon'?'POR VENCER':esc(t.status)}</span></div>${t.notes?`<p class="meta">${esc(t.notes)}</p>`:''}<div class="meta">Prioridad: ${esc(t.priority)}${t.closedAt?' · Cerrado: '+new Date(t.closedAt).toLocaleDateString('es-CO'):''}</div><div class="actions">${t.status!=='Terminado'?`<button class="secondary" onclick="setStatus('${t.id}','En proceso')">En proceso</button><button class="secondary" onclick="setStatus('${t.id}','Terminado')">Marcar terminada</button>`:`<button class="secondary" onclick="setStatus('${t.id}','Pendiente')">Reabrir</button>`}<button class="secondary" onclick="removeTask('${t.id}')">Eliminar</button></div></article>`}
+function setStatus(id,v){let t=tasks.find(x=>x.id===id);if(!t)return;t.status=v;t.closedAt=v==='Terminado'?new Date().toISOString():null;save()}
+function removeTask(id){if(confirm('¿Eliminar esta actividad?')){tasks=tasks.filter(t=>t.id!==id);save()}}
+function render(){let active=tasks.filter(t=>t.status!=='Terminado'),done=tasks.filter(t=>t.status==='Terminado'),over=active.filter(t=>status(t)==='over');
+$('nPend').textContent=active.length;$('nVenc').textContent=over.length;$('nDone').textContent=done.length;
+let options=farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+$('taskFarm').innerHTML='<option value="">Sin asignar</option>'+options;
+let ff=$('filterFarm').value,fs=$('filterState').value;
+$('filterFarm').innerHTML='<option value="">Todas las granjas</option>'+options;$('filterFarm').value=ff;
+$('filterState').value=fs;
+$('openList').innerHTML=active.filter(t=>(!ff||t.farm===ff)&&(!fs||t.status===fs)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(taskCard).join('')||'<div class="empty">No tienes actividades abiertas.</div>';
+$('historyList').innerHTML=done.sort((a,b)=>(b.closedAt||'').localeCompare(a.closedAt||'')).map(taskCard).join('')||'<div class="empty">Aún no hay actividades terminadas.</div>';
+$('upcoming').innerHTML=active.filter(t=>t.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5).map(taskCard).join('')||'<div class="empty">No hay vencimientos registrados.</div>';
+$('farmList').innerHTML=farms.map(f=>`<article class="task"><div class="tasktop"><strong>${esc(f.name)}</strong><button class="secondary" onclick="deleteFarm('${f.id}')">Eliminar</button></div><div class="meta">${tasks.filter(t=>t.farm===f.id&&t.status!=='Terminado').length} actividades abiertas</div></article>`).join('')||'<div class="empty">Agrega tu primera granja o sede.</div>';
+}
+function deleteFarm(id){if(tasks.some(t=>t.farm===id)&&!confirm('Hay actividades asociadas. ¿Eliminar la granja? Las actividades quedarán sin asignar.'))return;tasks.forEach(t=>{if(t.farm===id)t.farm=''});farms=farms.filter(f=>f.id!==id);save()}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();tasks.push({id:crypto.randomUUID(),title:$('taskTitle').value.trim(),farm:$('taskFarm').value,due:$('taskDate').value,priority:$('taskPriority').value,status:$('taskStatus').value,notes:$('taskNotes').value.trim(),createdAt:new Date().toISOString(),closedAt:null});e.target.reset();save();showTab('pendientes')});
+$('farmForm').addEventListener('submit',e=>{e.preventDefault();let name=$('farmName').value.trim();if(!name)return;farms.push({id:crypto.randomUUID(),name});e.target.reset();save()});
+$('filterFarm').addEventListener('change',render);$('filterState').addEventListener('change',render);
+function showTab(tab){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
